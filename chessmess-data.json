@@ -1,0 +1,403 @@
+{
+  "clubs" : [ {
+    "id" : 1,
+    "name" : "Geen club"
+  }, {
+    "id" : 2,
+    "name" : "HSG"
+  }, {
+    "id" : 3,
+    "name" : "DBSC"
+  }, {
+    "id" : 4,
+    "name" : "En Passant"
+  } ],
+  "participants" : [ {
+    "id" : 1,
+    "name" : "Jan Jansen",
+    "clubId" : 1,
+    "age" : 17,
+    "category" : "A",
+    "number" : 12
+  }, {
+    "id" : 2,
+    "name" : "Piet Klaassen",
+    "clubId" : 2,
+    "age" : 15,
+    "category" : "B",
+    "number" : 13
+  }, {
+    "id" : 3,
+    "name" : "Harry Hooi",
+    "clubId" : 3,
+    "age" : 15,
+    "category" : "B",
+    "number" : 1
+  }, {
+    "id" : 4,
+    "name" : "Kees Miep",
+    "clubId" : 4,
+    "age" : 15,
+    "category" : "B",
+    "number" : 3
+  }, {
+    "id" : 5,
+    "name" : "p. paulusma",
+    "clubId" : 3,
+    "age" : 13,
+    "category" : "C",
+    "number" : 2
+  }, {
+    "id" : 6,
+    "name" : "p. paaltjens",
+    "clubId" : 3,
+    "age" : 13,
+    "category" : "C",
+    "number" : 2
+  }, {
+    "id" : 7,
+    "name" : "M. vd Poel",
+    "clubId" : 3,
+    "age" : 13,
+    "category" : "C",
+    "number" : 2
+  } ],
+  "results" : [ ],
+  "games" : [ {
+    "round" : 1,
+    "tableNumber" : 1,
+    "participantOneId" : 1,
+    "participantTwoId" : 3,
+    "scoreOne" : 1.0,
+    "scoreTwo" : 0.0
+  }, {
+    "round" : 1,
+    "tableNumber" : 1,
+    "participantOneId" : 1,
+    "participantTwoId" : 4,
+    "scoreOne" : 0.0,
+    "scoreTwo" : 1.0
+  }, {
+    "round" : 1,
+    "tableNumber" : 1,
+    "participantOneId" : 1,
+    "participantTwoId" : 2,
+    "scoreOne" : 0.5,
+    "scoreTwo" : 0.5
+  }, {
+    "round" : 1,
+    "tableNumber" : 1,
+    "participantOneId" : 3,
+    "participantTwoId" : 4,
+    "scoreOne" : 0.5,
+    "scoreTwo" : 0.5
+  }, {
+    "round" : 1,
+    "tableNumber" : 1,
+    "participantOneId" : 3,
+    "participantTwoId" : 2,
+    "scoreOne" : 1.0,
+    "scoreTwo" : 0.0
+  }, {
+    "round" : 1,
+    "tableNumber" : 1,
+    "participantOneId" : 4,
+    "participantTwoId" : 2,
+    "scoreOne" : 0.0,
+    "scoreTwo" : 1.0
+  }, {
+    "round" : 1,
+    "tableNumber" : 2,
+    "participantOneId" : 5,
+    "participantTwoId" : 6,
+    "scoreOne" : 0.5,
+    "scoreTwo" : 0.5
+  }, {
+    "round" : 1,
+    "tableNumber" : 2,
+    "participantOneId" : 5,
+    "participantTwoId" : 7,
+    "scoreOne" : 0.5,
+    "scoreTwo" : 0.5
+  }, {
+    "round" : 1,
+    "tableNumber" : 2,
+    "participantOneId" : 5,
+    "participantTwoId" : -1,
+    "scoreOne" : 1.0,
+    "scoreTwo" : 0.0
+  }, {
+    "round" : 1,
+    "tableNumber" : 2,
+    "participantOneId" : 6,
+    "participantTwoId" : 7,
+    "scoreOne" : 0.5,
+    "scoreTwo" : 0.5
+  }, {
+    "round" : 1,
+    "tableNumber" : 2,
+    "participantOneId" : 6,
+    "participantTwoId" : -1,
+    "scoreOne" : 1.0,
+    "scoreTwo" : 0.0
+  }, {
+    "round" : 1,
+    "tableNumber" : 2,
+    "participantOneId" : 7,
+    "participantTwoId" : -1,
+    "scoreOne" : 1.0,
+    "scoreTwo" : 0.0
+  }, {
+    "round" : 2,
+    "tableNumber" : 1,
+    "participantOneId" : 5,
+    "participantTwoId" : 6,
+    "scoreOne" : 0.5,
+    "scoreTwo" : 0.5
+  }, {
+    "round" : 2,
+    "tableNumber" : 1,
+    "participantOneId" : 5,
+    "participantTwoId" : 7,
+    "scoreOne" : 1.0,
+    "scoreTwo" : 0.0
+  }, {
+    "round" : 2,
+    "tableNumber" : 1,
+    "participantOneId" : 5,
+    "participantTwoId" : 1,
+    "scoreOne" : 0.0,
+    "scoreTwo" : 1.0
+  }, {
+    "round" : 2,
+    "tableNumber" : 1,
+    "participantOneId" : 6,
+    "participantTwoId" : 7,
+    "scoreOne" : 1.0,
+    "scoreTwo" : 0.0
+  }, {
+    "round" : 2,
+    "tableNumber" : 1,
+    "participantOneId" : 6,
+    "participantTwoId" : 1,
+    "scoreOne" : 0.5,
+    "scoreTwo" : 0.5
+  }, {
+    "round" : 2,
+    "tableNumber" : 1,
+    "participantOneId" : 7,
+    "participantTwoId" : 1,
+    "scoreOne" : 0.5,
+    "scoreTwo" : 0.5
+  }, {
+    "round" : 2,
+    "tableNumber" : 2,
+    "participantOneId" : 3,
+    "participantTwoId" : 4,
+    "scoreOne" : 0.0,
+    "scoreTwo" : 1.0
+  }, {
+    "round" : 2,
+    "tableNumber" : 2,
+    "participantOneId" : 3,
+    "participantTwoId" : 2,
+    "scoreOne" : 0.0,
+    "scoreTwo" : 1.0
+  }, {
+    "round" : 2,
+    "tableNumber" : 2,
+    "participantOneId" : 3,
+    "participantTwoId" : -1,
+    "scoreOne" : 1.0,
+    "scoreTwo" : 0.0
+  }, {
+    "round" : 2,
+    "tableNumber" : 2,
+    "participantOneId" : 4,
+    "participantTwoId" : 2,
+    "scoreOne" : 0.5,
+    "scoreTwo" : 0.5
+  }, {
+    "round" : 2,
+    "tableNumber" : 2,
+    "participantOneId" : 4,
+    "participantTwoId" : -1,
+    "scoreOne" : 1.0,
+    "scoreTwo" : 0.0
+  }, {
+    "round" : 2,
+    "tableNumber" : 2,
+    "participantOneId" : 2,
+    "participantTwoId" : -1,
+    "scoreOne" : 1.0,
+    "scoreTwo" : 0.0
+  }, {
+    "round" : 3,
+    "tableNumber" : 1,
+    "participantOneId" : 4,
+    "participantTwoId" : 2,
+    "scoreOne" : 0.5,
+    "scoreTwo" : 0.5
+  }, {
+    "round" : 3,
+    "tableNumber" : 1,
+    "participantOneId" : 4,
+    "participantTwoId" : 6,
+    "scoreOne" : 0.5,
+    "scoreTwo" : 0.5
+  }, {
+    "round" : 3,
+    "tableNumber" : 1,
+    "participantOneId" : 4,
+    "participantTwoId" : 1,
+    "scoreOne" : 0.5,
+    "scoreTwo" : 0.5
+  }, {
+    "round" : 3,
+    "tableNumber" : 1,
+    "participantOneId" : 2,
+    "participantTwoId" : 6,
+    "scoreOne" : 1.0,
+    "scoreTwo" : 0.0
+  }, {
+    "round" : 3,
+    "tableNumber" : 1,
+    "participantOneId" : 2,
+    "participantTwoId" : 1,
+    "scoreOne" : 0.0,
+    "scoreTwo" : 1.0
+  }, {
+    "round" : 3,
+    "tableNumber" : 1,
+    "participantOneId" : 6,
+    "participantTwoId" : 1,
+    "scoreOne" : 0.5,
+    "scoreTwo" : 0.5
+  }, {
+    "round" : 3,
+    "tableNumber" : 2,
+    "participantOneId" : 5,
+    "participantTwoId" : 3,
+    "scoreOne" : 1.0,
+    "scoreTwo" : 0.0
+  }, {
+    "round" : 3,
+    "tableNumber" : 2,
+    "participantOneId" : 5,
+    "participantTwoId" : 7,
+    "scoreOne" : 0.5,
+    "scoreTwo" : 0.5
+  }, {
+    "round" : 3,
+    "tableNumber" : 2,
+    "participantOneId" : 5,
+    "participantTwoId" : -1,
+    "scoreOne" : 1.0,
+    "scoreTwo" : 0.0
+  }, {
+    "round" : 3,
+    "tableNumber" : 2,
+    "participantOneId" : 3,
+    "participantTwoId" : 7,
+    "scoreOne" : 0.5,
+    "scoreTwo" : 0.5
+  }, {
+    "round" : 3,
+    "tableNumber" : 2,
+    "participantOneId" : 3,
+    "participantTwoId" : -1,
+    "scoreOne" : 1.0,
+    "scoreTwo" : 0.0
+  }, {
+    "round" : 3,
+    "tableNumber" : 2,
+    "participantOneId" : 7,
+    "participantTwoId" : -1,
+    "scoreOne" : 1.0,
+    "scoreTwo" : 0.0
+  }, {
+    "round" : 4,
+    "tableNumber" : 1,
+    "participantOneId" : 5,
+    "participantTwoId" : 1,
+    "scoreOne" : null,
+    "scoreTwo" : null
+  }, {
+    "round" : 4,
+    "tableNumber" : 1,
+    "participantOneId" : 5,
+    "participantTwoId" : 2,
+    "scoreOne" : null,
+    "scoreTwo" : null
+  }, {
+    "round" : 4,
+    "tableNumber" : 1,
+    "participantOneId" : 5,
+    "participantTwoId" : 4,
+    "scoreOne" : null,
+    "scoreTwo" : null
+  }, {
+    "round" : 4,
+    "tableNumber" : 1,
+    "participantOneId" : 1,
+    "participantTwoId" : 2,
+    "scoreOne" : null,
+    "scoreTwo" : null
+  }, {
+    "round" : 4,
+    "tableNumber" : 1,
+    "participantOneId" : 1,
+    "participantTwoId" : 4,
+    "scoreOne" : null,
+    "scoreTwo" : null
+  }, {
+    "round" : 4,
+    "tableNumber" : 1,
+    "participantOneId" : 2,
+    "participantTwoId" : 4,
+    "scoreOne" : null,
+    "scoreTwo" : null
+  }, {
+    "round" : 4,
+    "tableNumber" : 2,
+    "participantOneId" : 6,
+    "participantTwoId" : 7,
+    "scoreOne" : null,
+    "scoreTwo" : null
+  }, {
+    "round" : 4,
+    "tableNumber" : 2,
+    "participantOneId" : 6,
+    "participantTwoId" : 3,
+    "scoreOne" : null,
+    "scoreTwo" : null
+  }, {
+    "round" : 4,
+    "tableNumber" : 2,
+    "participantOneId" : 6,
+    "participantTwoId" : -1,
+    "scoreOne" : 1.0,
+    "scoreTwo" : 0.0
+  }, {
+    "round" : 4,
+    "tableNumber" : 2,
+    "participantOneId" : 7,
+    "participantTwoId" : 3,
+    "scoreOne" : null,
+    "scoreTwo" : null
+  }, {
+    "round" : 4,
+    "tableNumber" : 2,
+    "participantOneId" : 7,
+    "participantTwoId" : -1,
+    "scoreOne" : 1.0,
+    "scoreTwo" : 0.0
+  }, {
+    "round" : 4,
+    "tableNumber" : 2,
+    "participantOneId" : 3,
+    "participantTwoId" : -1,
+    "scoreOne" : 1.0,
+    "scoreTwo" : 0.0
+  } ]
+}
