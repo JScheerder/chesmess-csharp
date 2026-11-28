@@ -5,8 +5,8 @@ Windows desktop tournament manager migrated to .NET 7 WinForms. Application vers
 ## Build and run
 
 ```powershell
-dotnet build ChessMess.csproj
-dotnet run --project ChessMess.csproj
+dotnet build ChessMess.sln
+dotnet run --project src\ChessMess.csproj
 ```
 
 The WinForms project targets `net7.0-windows` and sets `EnableWindowsTargeting` so the installed .NET 7 SDK can build it.
@@ -16,7 +16,7 @@ The WinForms project targets `net7.0-windows` and sets `EnableWindowsTargeting` 
 The package-free core behavior test harness can be run with:
 
 ```powershell
-dotnet run --project Tests\ChessMess.Tests.csproj
+dotnet run --project src\Tests\ChessMess.Tests.csproj
 ```
 
 ## Save files
