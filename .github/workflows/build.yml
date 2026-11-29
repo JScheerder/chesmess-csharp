@@ -14,7 +14,8 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 7.0.x
+          global-json-file: src/global.json
 
       - name: Build
-        run: dotnet build ChessMess.sln --configuration Release
+        working-directory: src
+        run: dotnet build ..\ChessMess.sln --configuration Release
