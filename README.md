@@ -13,10 +13,10 @@ The WinForms project targets `net11.0-windows`. `src/global.json` selects the .N
 
 ## Tests
 
-The package-free core behavior test harness can be run with:
+The MSTest project can be run with:
 
 ```powershell
-dotnet run --project src\Tests\ChessMess.Tests.csproj
+dotnet test src\Tests\ChessMess.Tests.csproj
 ```
 
 ## Save files
