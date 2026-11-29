@@ -1,6 +1,4 @@
-﻿using ChessMess.Models;
-using ChessMess.Services;
-using System.Drawing;
+﻿using ChessMess.Services;
 
 namespace ChessMess;
 
@@ -8,100 +6,295 @@ public sealed class MainForm : Form
 {
     private const string Version = "2.0.0";
     private readonly TournamentService service = new();
-    private readonly DataGridView standings = NewGrid();
+    private readonly DataGridView standings = FormUi.NewGrid();
     private readonly Label status = new() { AutoSize = true, ForeColor = Color.DimGray, Padding = new Padding(3, 10, 3, 5) };
     private readonly Label roundStatus = new() { AutoSize = true, ForeColor = Color.DimGray };
-    private readonly Button nextRound = new() { AutoSize = true };
+    private readonly Button nextRound = new() { AutoSize = true, Anchor = AnchorStyles.Top | AnchorStyles.Right };
 
     public MainForm()
     {
-        Text = "Chess Mess PRO"; MinimumSize = new Size(1050, 650); Size = new Size(1200, 760); StartPosition = FormStartPosition.CenterScreen;
-        BackColor = Color.FromArgb(244, 246, 250); Font = new Font("Segoe UI", 10);
+        Text = "Chess Mess PRO";
+        BackColor = Color.FromArgb(244, 246, 250);
+        AutoScaleMode = AutoScaleMode.None;
+        Font = new Font("Segoe UI", 10);
+        MinimumSize = new Size(1050, 650);
+        Size = new Size(1200, 760);
+        StartPosition = FormStartPosition.CenterScreen;
+
+        var actions = CreateActions();
+        var body = CreateBody(actions);
+        Controls.Add(CreateMenu());
+        Controls.Add(body);
+        Controls.Add(CreateHeader());
+        Controls.Add(CreateFooter());
+        Load += (_, _) =>
+        {
+            body.SplitterDistance = 270;
+            FormUi.FitActions(actions);
+        };
+        RefreshData();
+    }
+
+    private MenuStrip CreateMenu()
+    {
         var menu = new MenuStrip();
-        var file = new ToolStripMenuItem("Bestand"); file.DropDownItems.Add("Opslaan", null, (_, _) => Save()); file.DropDownItems.Add("Laden", null, (_, _) => LoadTournament()); file.DropDownItems.Add(new ToolStripSeparator()); file.DropDownItems.Add("Afsluiten", null, (_, _) => Close());
-        var tournament = new ToolStripMenuItem("Toernooi"); tournament.DropDownItems.Add("Clubs beheren", null, (_, _) => ManageClubs()); tournament.DropDownItems.Add("Deelnemers beheren", null, (_, _) => ManageParticipants()); tournament.DropDownItems.Add("Uitslagen huidige ronde", null, (_, _) => EnterResults()); tournament.DropDownItems.Add("Volgende ronde", null, (_, _) => AdvanceRound()); tournament.DropDownItems.Add("Ronde bekijken", null, (_, _) => ViewRounds()); tournament.DropDownItems.Add("Huidige stand", null, (_, _) => RefreshData()); tournament.DropDownItems.Add("Clubstand", null, (_, _) => ShowClubStandings());
-        var help = new ToolStripMenuItem("Help"); help.DropDownItems.Add("Gebruikershandleiding", null, (_, _) => ShowHelp()); menu.Items.AddRange(new ToolStripItem[] { file, tournament, help }); MainMenuStrip = menu; Controls.Add(menu);
+        var file = new ToolStripMenuItem("Bestand");
+        file.DropDownItems.Add("Opslaan", null, (_, _) => Save());
+        file.DropDownItems.Add("Laden", null, (_, _) => LoadTournament());
+        file.DropDownItems.Add(new ToolStripSeparator());
+        file.DropDownItems.Add("Afsluiten", null, (_, _) => Close());
+
+        var tournament = new ToolStripMenuItem("Toernooi");
+        tournament.DropDownItems.Add("Clubs beheren", null, (_, _) => ClubDialog.Show(this, service, RefreshData));
+        tournament.DropDownItems.Add("Deelnemers beheren", null, (_, _) => ParticipantDialog.Show(this, service, RefreshData, SetStatus));
+        tournament.DropDownItems.Add("Uitslagen huidige ronde", null, (_, _) => EnterResults());
+        tournament.DropDownItems.Add("Volgende ronde", null, (_, _) => AdvanceRound());
+        tournament.DropDownItems.Add("Ronde bekijken", null, (_, _) => ViewRounds());
+        tournament.DropDownItems.Add("Huidige stand", null, (_, _) => RefreshData());
+        tournament.DropDownItems.Add("Clubstand", null, (_, _) => ClubStandingsDialog.Show(this, service));
+
+        var help = new ToolStripMenuItem("Help");
+        help.DropDownItems.Add("Gebruikershandleiding", null, (_, _) => FormUi.ShowHelp(this));
+        menu.Items.AddRange(new ToolStripItem[] { file, tournament, help });
+        MainMenuStrip = menu;
+        return menu;
+    }
+
+    private FlowLayoutPanel CreateActions()
+    {
+        var actions = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            FlowDirection = FlowDirection.TopDown,
+            WrapContents = false,
+            Padding = new Padding(10),
+            BackColor = Color.White,
+            AutoScroll = true
+        };
+        actions.Controls.Add(new Label
+        {
+            Text = "Toernooimenu",
+            Font = new Font("Segoe UI", 15, FontStyle.Bold),
+            AutoSize = true,
+            Margin = new Padding(2, 4, 2, 10)
+        });
+        actions.Controls.Add(FormUi.ActionButton("Clubs beheren", () => ClubDialog.Show(this, service, RefreshData)));
+        actions.Controls.Add(FormUi.ActionButton("Deelnemers beheren", () => ParticipantDialog.Show(this, service, RefreshData, SetStatus)));
+        actions.Controls.Add(FormUi.ActionButton("Toernooi opslaan", Save));
+        actions.Controls.Add(FormUi.ActionButton("Toernooi laden", LoadTournament));
+        actions.Controls.Add(FormUi.ActionButton("Uitslagen huidige ronde", EnterResults));
+        actions.Controls.Add(FormUi.ActionButton("Volgende ronde", AdvanceRound));
+        actions.Controls.Add(FormUi.ActionButton("Huidige stand", RefreshData));
+        actions.Controls.Add(FormUi.ActionButton("Clubstand", () => ClubStandingsDialog.Show(this, service)));
+        actions.Controls.Add(FormUi.ActionButton("Ronde bekijken", ViewRounds));
+        actions.Controls.Add(FormUi.ActionButton("Help", () => FormUi.ShowHelp(this)));
+        actions.Resize += (_, _) => FormUi.FitActions(actions);
+        return actions;
+    }
+
+    private SplitContainer CreateBody(FlowLayoutPanel actions)
+    {
+        var body = new SplitContainer
+        {
+            Dock = DockStyle.Fill,
+            FixedPanel = FixedPanel.Panel1,
+            Panel1MinSize = 240,
+            BackColor = Color.FromArgb(244, 246, 250),
+            Padding = new Padding(16)
+        };
+        body.Panel1.Controls.Add(actions);
+
+        var titles = new Panel { Dock = DockStyle.Fill };
+        titles.Controls.Add(new Label { Text = "Huidige stand", Font = new Font("Segoe UI", 15, FontStyle.Bold), AutoSize = true, Location = new Point(0, 0) });
+        roundStatus.Location = new Point(0, 30);
+        titles.Controls.Add(roundStatus);
+        nextRound.Margin = new Padding(12, 7, 0, 0);
+        nextRound.Click += (_, _) => AdvanceRound();
+
+        var top = new TableLayoutPanel { Dock = DockStyle.Top, Height = 56, ColumnCount = 2 };
+        top.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        top.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        top.Controls.Add(titles, 0, 0);
+        top.Controls.Add(nextRound, 1, 0);
+
+        standings.Dock = DockStyle.Fill;
+        standings.Columns.Add("rank", "#");
+        standings.Columns.Add("name", "Naam");
+        standings.Columns.Add("club", "Club");
+        standings.Columns.Add("category", "Cat.");
+        standings.Columns.Add("number", "Nr.");
+        standings.Columns.Add("games", "Partijen");
+        standings.Columns.Add("score", "Totaal");
+        standings.Columns.Add("solkoff", "Solkoff");
+        standings.Columns.Add("sb", "Sonneborn-Berger");
+        standings.Columns["rank"]!.FillWeight = 40;
+        standings.Columns["category"]!.FillWeight = 45;
+        standings.Columns["number"]!.FillWeight = 45;
+        standings.Columns["sb"]!.MinimumWidth = 150;
+
+        var right = new Panel { Dock = DockStyle.Fill, BackColor = Color.White, Padding = new Padding(14) };
+        right.Controls.Add(standings);
+        right.Controls.Add(top);
+        body.Panel2.Controls.Add(right);
+        return body;
+    }
+
+    private Panel CreateHeader()
+    {
         var header = new Panel { Dock = DockStyle.Top, Height = 84, BackColor = Color.White, Padding = new Padding(24, 12, 12, 8) };
         header.Controls.Add(new Label { Text = "Chess Mess PRO", Font = new Font("Segoe UI", 21, FontStyle.Bold), AutoSize = true, Location = new Point(20, 10) });
         header.Controls.Add(new Label { Text = "Toernooibeheer · versie " + Version, ForeColor = Color.DimGray, AutoSize = true, Location = new Point(22, 52) });
-        var body = new SplitContainer { Dock = DockStyle.Fill, SplitterDistance = 270, FixedPanel = FixedPanel.Panel1, BackColor = Color.FromArgb(244, 246, 250), Padding = new Padding(16) };
-        var actions = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, Padding = new Padding(10), BackColor = Color.White, AutoScroll = true };
-        actions.Controls.Add(new Label { Text = "Toernooimenu", Font = new Font("Segoe UI", 15, FontStyle.Bold), AutoSize = true, Margin = new Padding(2, 4, 2, 10) });
-        AddAction(actions, "Deelnemers beheren", ManageParticipants); AddAction(actions, "Clubs beheren", ManageClubs); AddAction(actions, "Toernooi opslaan", Save); AddAction(actions, "Toernooi laden", LoadTournament); AddAction(actions, "Uitslagen huidige ronde", EnterResults); AddAction(actions, "Volgende ronde", AdvanceRound); AddAction(actions, "Huidige stand", RefreshData); AddAction(actions, "Clubstand", ShowClubStandings); AddAction(actions, "Ronde bekijken", ViewRounds); AddAction(actions, "Help", ShowHelp);
-        body.Panel1.Controls.Add(actions);
-        var right = new Panel { Dock = DockStyle.Fill, BackColor = Color.White, Padding = new Padding(14) };
-        var top = new Panel { Dock = DockStyle.Top, Height = 56 };
-        top.Controls.Add(new Label { Text = "Huidige stand", Font = new Font("Segoe UI", 15, FontStyle.Bold), AutoSize = true, Location = new Point(0, 0) });
-        roundStatus.Location = new Point(0, 30); nextRound.Location = new Point(680, 7); nextRound.Anchor = AnchorStyles.Top | AnchorStyles.Right; nextRound.Click += (_, _) => AdvanceRound();
-        top.Controls.Add(roundStatus); top.Controls.Add(nextRound);
-        standings.Dock = DockStyle.Fill;
-        standings.Columns.Add("rank", "#"); standings.Columns.Add("name", "Naam"); standings.Columns.Add("club", "Club"); standings.Columns.Add("category", "Cat."); standings.Columns.Add("number", "Nr."); standings.Columns.Add("games", "Partijen"); standings.Columns.Add("score", "Totaal"); standings.Columns.Add("solkoff", "Solkoff"); standings.Columns.Add("sb", "Sonnenborn-Berger");
-        right.Controls.Add(standings); right.Controls.Add(top); body.Panel2.Controls.Add(right);
-        var footer = new Panel { Dock = DockStyle.Bottom, Height = 38, BackColor = Color.White, Padding = new Padding(20, 0, 10, 0) }; footer.Controls.Add(status);
-        Controls.Add(body); Controls.Add(header); Controls.Add(footer); RefreshData();
+        return header;
     }
 
-    private static DataGridView NewGrid() => new() { ReadOnly = true, AllowUserToAddRows = false, AllowUserToDeleteRows = false, AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill, SelectionMode = DataGridViewSelectionMode.FullRowSelect, MultiSelect = false, RowHeadersVisible = false, BackgroundColor = Color.White, BorderStyle = BorderStyle.None, Dock = DockStyle.Fill };
-    private static void AddAction(FlowLayoutPanel panel, string text, Action action) { var b = new Button { Text = text, Width = 220, Height = 38, TextAlign = ContentAlignment.MiddleLeft, FlatStyle = FlatStyle.Flat, Margin = new Padding(0, 3, 0, 3) }; b.Click += (_, _) => action(); panel.Controls.Add(b); }
+    private Panel CreateFooter()
+    {
+        var footer = new Panel { Dock = DockStyle.Bottom, Height = 38, BackColor = Color.White, Padding = new Padding(20, 0, 10, 0) };
+        footer.Controls.Add(status);
+        return footer;
+    }
+
     private void RefreshData()
     {
-        standings.Rows.Clear(); var clubs = service.Clubs.ToDictionary(c => c.Id, c => c.Name);
-        foreach (var p in service.CurrentStandings()) standings.Rows.Add(p.Id, p.Name, clubs.GetValueOrDefault(p.ClubId, "-"), p.Category, p.Number, service.GetPlayedGameCount(p.Id), TournamentService.FormatScore(p.TotalScore), TournamentService.FormatScore(service.GetSolkoffPoints(p.Id)), TournamentService.FormatScore(service.GetSonnebornBergerPoints(p.Id)));
-        UpdateRoundStatus(); status.Text = "Stand bijgewerkt.";
+        standings.Rows.Clear();
+        var clubs = service.Clubs.ToDictionary(club => club.Id, club => club.Name);
+        int rank = 1;
+        foreach (var participant in service.CurrentStandings())
+        {
+            standings.Rows.Add(
+                rank++,
+                participant.Name,
+                clubs.GetValueOrDefault(participant.ClubId, "-"),
+                participant.Category,
+                participant.Number,
+                service.GetPlayedGameCount(participant.Id),
+                TournamentService.FormatScore(participant.TotalScore),
+                TournamentService.FormatScore(service.GetSolkoffPoints(participant.Id)),
+                TournamentService.FormatScore(service.GetSonnebornBergerPoints(participant.Id)));
+        }
+
+        UpdateRoundStatus();
+        status.Text = service.ClubCount == 0
+            ? "Voeg eerst een club toe."
+            : service.ParticipantCount == 0
+                ? "Voeg deelnemers toe."
+                : "Stand bijgewerkt.";
     }
+
     private void UpdateRoundStatus()
     {
         int last = service.LastGeneratedRound;
-        if (last == 0) { roundStatus.Text = "Nog geen ronde gespeeld"; nextRound.Text = "Start ronde 1"; nextRound.Enabled = service.ParticipantCount > 0; }
-        else if (service.IsRoundComplete(last)) { roundStatus.Text = last == 4 ? "Toernooi afgerond · ronde 4 van 4" : $"Ronde {last} van 4 afgerond"; nextRound.Text = last == 4 ? "Toernooi afgerond" : $"Start ronde {last + 1}"; nextRound.Enabled = last < 4; }
-        else { roundStatus.Text = $"Ronde {last} van 4 · {service.GetCompletedGameCount(last)} / {service.GetRoundGames(last).Count} partijen"; nextRound.Text = $"Ga verder met ronde {last}"; nextRound.Enabled = true; }
+        if (last == 0)
+        {
+            roundStatus.Text = "Nog geen ronde gespeeld";
+            nextRound.Text = "Start ronde 1";
+            nextRound.Enabled = service.ParticipantCount > 0;
+            return;
+        }
+
+        if (service.IsRoundComplete(last))
+        {
+            roundStatus.Text = last == 4 ? "Toernooi afgerond · ronde 4 van 4" : $"Ronde {last} van 4 afgerond";
+            nextRound.Text = last == 4 ? "Toernooi afgerond" : $"Start ronde {last + 1}";
+            nextRound.Enabled = last < 4;
+            return;
+        }
+
+        roundStatus.Text = $"Ronde {last} van 4 · {service.GetCompletedGameCount(last)} / {service.GetRoundGames(last).Count} partijen";
+        nextRound.Text = $"Ga verder met ronde {last}";
+        nextRound.Enabled = true;
     }
-    private void AdvanceRound() { int last = service.LastGeneratedRound; if (last > 0 && !service.IsRoundComplete(last)) { ShowRound(last, false); return; } if (last == 4) return; try { var games = service.GenerateRound(last + 1); RefreshData(); status.Text = $"Ronde {last + 1} gestart."; ShowRound(last + 1, false); } catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) { Error(ex.Message); } }
-    private void EnterResults() { if (service.LastGeneratedRound == 0) { Error("Start eerst ronde 1 met de knop Volgende ronde."); return; } ShowRound(service.LastGeneratedRound, false); }
-    private void ShowRound(int round, bool readOnly)
+
+    private void AdvanceRound()
     {
-        var games = service.GetRoundGames(round); if (games.Count == 0) { Error("Er zijn nog geen rondes gegenereerd."); return; }
-        using var form = new Form { Text = $"Ronde {round}", Size = new Size(920, 590), StartPosition = FormStartPosition.CenterParent, MinimumSize = new Size(760, 450) };
-        var grid = NewGrid(); grid.Columns.Add("table", "Tafel"); grid.Columns.Add("p1", "Speler 1"); grid.Columns.Add("s1", "Score 1"); grid.Columns.Add("s2", "Score 2"); grid.Columns.Add("p2", "Speler 2");
-        var byId = service.Participants.ToDictionary(p => p.Id, p => p.Name);
-        foreach (var g in games) grid.Rows.Add(g.TableNumber, NameOf(g.ParticipantOneId, byId), g.ScoreOne.HasValue ? TournamentService.FormatScore(g.ScoreOne.Value) : "", g.ScoreTwo.HasValue ? TournamentService.FormatScore(g.ScoreTwo.Value) : "", NameOf(g.ParticipantTwoId, byId));
-        var actions = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 52, FlowDirection = FlowDirection.LeftToRight, Padding = new Padding(8) };
-        var score = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 110 }; score.Items.AddRange(new object[] { "1 - 0", "0,5 - 0,5", "0 - 1" }); score.SelectedIndex = 1;
-        var save = new Button { Text = readOnly ? "Uitslag wijzigen" : "Uitslag opslaan", AutoSize = true };
-        var totals = new Label { AutoSize = true, Padding = new Padding(8, 8, 8, 0) }; void RefreshTotals() { totals.Text = string.Join("   |   ", games.Select(g => g.TableNumber).Distinct().Select(t => $"Tafel {t}: {TournamentService.FormatScore(service.GetTableScoreTotal(round, t))} / 6")); }
-        save.Enabled = !readOnly;
-        save.Click += (_, _) => { if (grid.CurrentRow == null) { Error("Selecteer eerst een partij.", form); return; } int row = grid.CurrentRow.Index; var game = games[row]; if (!game.ParticipantOneId.Equals(0) && !game.ParticipantTwoId.Equals(0) && game.ParticipantOneId > 0 && game.ParticipantTwoId > 0) { double s1 = score.SelectedIndex switch { 0 => 1, 1 => .5, _ => 0 }; try { if (readOnly) service.EditGameScore(round, game.TableNumber, game.ParticipantOneId, game.ParticipantTwoId, s1, 1 - s1); else service.RecordGameScore(round, game.TableNumber, game.ParticipantOneId, game.ParticipantTwoId, s1, 1 - s1); grid.Rows[row].Cells[2].Value = TournamentService.FormatScore(s1); grid.Rows[row].Cells[3].Value = TournamentService.FormatScore(1-s1); games = service.GetRoundGames(round); RefreshTotals(); RefreshData(); save.Enabled = readOnly; status.Text = $"Uitslag opgeslagen voor ronde {round}."; } catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) { Error(ex.Message, form); } } else Error("Bye-partijen worden automatisch verwerkt.", form); };
-        grid.SelectionChanged += (_, _) => { if (grid.CurrentRow is { } row) { int i = row.Index; var g = games[i]; save.Enabled = readOnly ? g.IsComplete && g.ParticipantOneId > 0 && g.ParticipantTwoId > 0 : !g.IsComplete && g.ParticipantOneId > 0 && g.ParticipantTwoId > 0; if (g.ScoreOne.HasValue) score.SelectedIndex = g.ScoreOne.Value == 1 ? 0 : g.ScoreOne.Value == 0 ? 2 : 1; } };
-        var close = new Button { Text = "Sluiten", AutoSize = true }; close.Click += (_, _) => form.Close(); actions.Controls.Add(new Label { Text = "Score speler 1 - speler 2:", AutoSize = true, Padding = new Padding(4, 8, 0, 0) }); actions.Controls.Add(score); actions.Controls.Add(save); actions.Controls.Add(totals); actions.Controls.Add(close);
-        form.Controls.Add(grid); form.Controls.Add(actions); RefreshTotals(); form.ShowDialog(this);
+        int last = service.LastGeneratedRound;
+        if (last > 0 && !service.IsRoundComplete(last))
+        {
+            ShowRound(last, false);
+            return;
+        }
+
+        if (last == 4)
+            return;
+
+        try
+        {
+            service.GenerateRound(last + 1);
+            RefreshData();
+            status.Text = $"Ronde {last + 1} gestart.";
+            ShowRound(last + 1, false);
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+        {
+            FormUi.ShowError(this, ex.Message);
+        }
     }
-    private static string NameOf(int id, Dictionary<int, string> names) => id <= 0 ? "Bye (1 punt)" : names.GetValueOrDefault(id, "Onbekend");
-    private void ViewRounds() { int last = service.LastGeneratedRound; if (last == 0) { Error("Er zijn nog geen rondes gegenereerd."); return; } using var f = new Form { Text = "Ronde bekijken", Size = new Size(900, 600), StartPosition = FormStartPosition.CenterParent }; var select = new ComboBox { Dock = DockStyle.Top, DropDownStyle = ComboBoxStyle.DropDownList }; for (int i = 1; i <= last; i++) select.Items.Add(i); var panel = new Panel { Dock = DockStyle.Fill }; select.SelectedIndex = last - 1; select.SelectedIndexChanged += (_, _) => { if (int.TryParse(select.SelectedItem?.ToString(), out int r)) { panel.Controls.Clear(); var b = new Button { Text = "Uitslagen wijzigen", Dock = DockStyle.Bottom, Height = 40 }; b.Click += (_, _) => ShowRound(r, true); var label = new Label { Text = $"Ronde {r}: {service.GetCompletedGameCount(r)} / {service.GetRoundGames(r).Count} partijen compleet.\r\nSelecteer 'Uitslagen wijzigen' om partijen te bekijken of resultaten aan te passen.", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter }; panel.Controls.Add(label); panel.Controls.Add(b); } }; f.Controls.Add(panel); f.Controls.Add(select); f.ShowDialog(this); }
-    private void ManageClubs()
+
+    private void EnterResults()
     {
-        using var f = new Form { Text = "Clubs beheren", Size = new Size(650, 470), StartPosition = FormStartPosition.CenterParent }; var grid = NewGrid(); grid.Columns.Add("id", "ID"); grid.Columns.Add("club", "Club"); grid.Columns.Add("count", "Deelnemers"); void Refresh() { grid.Rows.Clear(); foreach (var c in service.Clubs) grid.Rows.Add(c.Id, c.Name, service.Participants.Count(p => p.ClubId == c.Id)); } var bar = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 48 }; var add = new Button { Text = "Club toevoegen" }; var edit = new Button { Text = "Naam wijzigen" }; var del = new Button { Text = "Verwijderen" }; var close = new Button { Text = "Sluiten" }; bar.Controls.AddRange(new Control[] { add, edit, del, close }); add.Click += (_, _) => { string? n = Prompt("Clubnaam:"); if (n != null) Try(() => service.AddClub(n), f, RefreshData); Refresh(); }; edit.Click += (_, _) => { if (grid.CurrentRow == null) { Error("Selecteer eerst een club.", f); return; } int id = Convert.ToInt32(grid.CurrentRow.Cells[0].Value); string? n = Prompt("Clubnaam:", service.Clubs.First(c => c.Id == id).Name); if (n != null) Try(() => service.UpdateClub(id, n), f, RefreshData); Refresh(); }; del.Click += (_, _) => { if (grid.CurrentRow == null) { Error("Selecteer eerst een club.", f); return; } int id = Convert.ToInt32(grid.CurrentRow.Cells[0].Value); if (MessageBox.Show(f, "Weet je zeker dat je deze club wilt verwijderen?", "Club verwijderen", MessageBoxButtons.YesNo) == DialogResult.Yes) Try(() => service.RemoveClub(id), f, RefreshData); Refresh(); }; close.Click += (_, _) => f.Close(); f.Controls.Add(grid); f.Controls.Add(bar); Refresh(); f.ShowDialog(this);
+        if (service.LastGeneratedRound == 0)
+        {
+            FormUi.ShowError(this, "Start eerst ronde 1 met de knop Volgende ronde.");
+            return;
+        }
+
+        ShowRound(service.LastGeneratedRound, false);
     }
-    private void ManageParticipants()
+
+    private void ShowRound(int round, bool readOnly) =>
+        RoundDialog.Show(this, service, round, readOnly, RefreshData, SetStatus);
+
+    private void ViewRounds() =>
+        RoundBrowserDialog.Show(this, service, round => ShowRound(round, true));
+
+    private void Save()
     {
-        using var f = new Form { Text = "Deelnemers beheren", Size = new Size(960, 520), StartPosition = FormStartPosition.CenterParent }; var grid = NewGrid(); foreach (var col in new[] { "ID", "Naam", "Leeftijd", "Categorie", "Club", "Nummer", "Partijen", "Score", "Solkoff", "Sonnenborn-Berger" }) grid.Columns.Add(col, col); void Refresh() { grid.Rows.Clear(); foreach (var p in service.Participants) grid.Rows.Add(p.Id, p.Name, p.Age, p.Category, service.Clubs.FirstOrDefault(c => c.Id == p.ClubId)?.Name ?? "-", p.Number, service.GetPlayedGameCount(p.Id), TournamentService.FormatScore(service.GetTotalScore(p.Id)), TournamentService.FormatScore(service.GetSolkoffPoints(p.Id)), TournamentService.FormatScore(service.GetSonnebornBergerPoints(p.Id))); } var bar = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 48 }; var add = new Button { Text = "Deelnemer toevoegen" }; var edit = new Button { Text = "Wijzigen" }; var del = new Button { Text = "Verwijderen" }; var close = new Button { Text = "Sluiten" }; bar.Controls.AddRange(new Control[] { add, edit, del, close }); add.Click += (_, _) => { if (service.Clubs.Count == 0) { Error("Voeg eerst een club toe voordat je deelnemers registreert.", f); return; } if (ParticipantForm(f, null)) { Refresh(); RefreshData(); } }; edit.Click += (_, _) => { if (grid.CurrentRow == null) { Error("Selecteer eerst een deelnemer.", f); return; } int id = Convert.ToInt32(grid.CurrentRow.Cells[0].Value); var p = service.Participants.First(x => x.Id == id); if (ParticipantForm(f, p)) { Refresh(); RefreshData(); } }; del.Click += (_, _) => { if (grid.CurrentRow == null) { Error("Selecteer eerst een deelnemer.", f); return; } int id = Convert.ToInt32(grid.CurrentRow.Cells[0].Value); if (MessageBox.Show(f, "Verwijder deze deelnemer en uitslagen?", "Deelnemer verwijderen", MessageBoxButtons.YesNo) == DialogResult.Yes) Try(() => service.RemoveParticipant(id), f, RefreshData); Refresh(); }; close.Click += (_, _) => f.Close(); f.Controls.Add(grid); f.Controls.Add(bar); Refresh(); f.ShowDialog(this);
+        using var dialog = new SaveFileDialog
+        {
+            Filter = "Chess Mess JSON (*.json)|*.json|Alle bestanden (*.*)|*.*",
+            FileName = "chessmess-data.json"
+        };
+        if (dialog.ShowDialog(this) != DialogResult.OK)
+            return;
+
+        try
+        {
+            service.SaveToFile(dialog.FileName);
+            status.Text = "Opgeslagen in " + dialog.FileName;
+        }
+        catch (Exception ex)
+        {
+            FormUi.ShowError(this, "Opslaan mislukt: " + ex.Message);
+        }
     }
-    private bool ParticipantForm(IWin32Window owner, Participant? participant)
+
+    private void LoadTournament()
     {
-        using var f = new Form { Text = participant == null ? "Deelnemer toevoegen" : "Deelnemer wijzigen", Size = new Size(430, 290), StartPosition = FormStartPosition.CenterParent, FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false };
-        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(14), ColumnCount = 2, RowCount = 6 }; layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 38)); layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 62));
-        var name = new TextBox { Text = participant?.Name ?? "", Dock = DockStyle.Fill }; var club = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Dock = DockStyle.Fill }; foreach (var c in service.Clubs) club.Items.Add(c); if (participant != null) club.SelectedItem = service.Clubs.FirstOrDefault(c => c.Id == participant.ClubId); if (club.SelectedIndex < 0 && club.Items.Count > 0) club.SelectedIndex = 0;
-        var age = new NumericUpDown { Minimum = 0, Maximum = 18, Value = participant?.Age ?? 10, Dock = DockStyle.Left }; var cat = new Label { AutoSize = true, Text = CategoryExtensions.FromAge((int)age.Value).ToString() }; age.ValueChanged += (_, _) => cat.Text = CategoryExtensions.FromAge((int)age.Value).ToString(); var number = new NumericUpDown { Minimum = 0, Maximum = 100000, Value = participant?.Number ?? 1, Dock = DockStyle.Left };
-        AddRow(layout, 0, "Naam", name); AddRow(layout, 1, "Club", club); AddRow(layout, 2, "Leeftijd (0-18)", age); AddRow(layout, 3, "Categorie", cat); AddRow(layout, 4, "Nummer", number); var buttons = new FlowLayoutPanel { FlowDirection = FlowDirection.RightToLeft, Dock = DockStyle.Fill }; var ok = new Button { Text = "Opslaan", DialogResult = DialogResult.OK }; var cancel = new Button { Text = "Annuleren", DialogResult = DialogResult.Cancel }; buttons.Controls.Add(ok); buttons.Controls.Add(cancel); layout.Controls.Add(buttons, 1, 5); f.Controls.Add(layout); f.AcceptButton = ok; f.CancelButton = cancel;
-        while (f.ShowDialog(owner) == DialogResult.OK) { try { var c = (Club?)club.SelectedItem ?? throw new ArgumentException("Selecteer een club."); if (participant == null) service.AddParticipant(name.Text, c.Id, (int)age.Value, (int)number.Value); else service.UpdateParticipant(participant.Id, name.Text, c.Id, (int)age.Value, (int)number.Value); status.Text = "Deelnemer bijgewerkt."; return true; } catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) { Error("Controleer de gegevens: " + ex.Message, f); } } return false;
+        if (HasTournamentData() && MessageBox.Show(this, "Het huidige toernooi wordt vervangen. Doorgaan?", "Toernooi laden", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
+            return;
+
+        using var dialog = new OpenFileDialog
+        {
+            Filter = "Chess Mess bestanden (*.json;*.txt)|*.json;*.txt|Alle bestanden (*.*)|*.*",
+            FileName = "chessmess-data.json"
+        };
+        if (dialog.ShowDialog(this) != DialogResult.OK)
+            return;
+
+        try
+        {
+            service.LoadFromFile(dialog.FileName);
+            RefreshData();
+            status.Text = "Gegevens geladen uit " + dialog.FileName;
+        }
+        catch (Exception ex)
+        {
+            FormUi.ShowError(this, "Laden mislukt: " + ex.Message);
+        }
     }
-    private static void AddRow(TableLayoutPanel p, int row, string label, Control c) { p.RowStyles.Add(new RowStyle(SizeType.Percent, 100f / p.RowCount)); p.Controls.Add(new Label { Text = label, AutoSize = true, Anchor = AnchorStyles.Left }, 0, row); p.Controls.Add(c, 1, row); }
-    private void ShowClubStandings() { using var f = new Form { Text = "Clubstand", Size = new Size(650, 440), StartPosition = FormStartPosition.CenterParent }; var grid = NewGrid(); grid.Columns.Add("rank", "Positie"); grid.Columns.Add("name", "Club"); grid.Columns.Add("participants", "Deelnemers"); grid.Columns.Add("score", "Totaalscore"); int i = 1; foreach (var s in service.CurrentClubStandings()) grid.Rows.Add(i++, s.Name, s.ParticipantCount, TournamentService.FormatScore(s.TotalScore)); f.Controls.Add(grid); f.ShowDialog(this); }
-    private void Save() { using var d = new SaveFileDialog { Filter = "Chess Mess JSON (*.json)|*.json|Alle bestanden (*.*)|*.*", FileName = "chessmess-data.json" }; if (d.ShowDialog(this) != DialogResult.OK) return; try { service.SaveToFile(d.FileName); status.Text = "Opgeslagen in " + d.FileName; } catch (Exception ex) { Error("Opslaan mislukt: " + ex.Message); } }
-    private void LoadTournament() { using var d = new OpenFileDialog { Filter = "Chess Mess bestanden (*.json;*.txt)|*.json;*.txt|Alle bestanden (*.*)|*.*", FileName = "chessmess-data.json" }; if (d.ShowDialog(this) != DialogResult.OK) return; try { service.LoadFromFile(d.FileName); RefreshData(); status.Text = "Gegevens geladen uit " + d.FileName; } catch (Exception ex) { Error("Laden mislukt: " + ex.Message); } }
-    private void ShowHelp() { MessageBox.Show(this, "AAN DE SLAG\n1. Voeg clubs toe en registreer deelnemers. De categorie volgt automatisch uit de leeftijd.\n2. Sla regelmatig op; JSON en legacy tekstbestanden kunnen worden geladen.\n\nLEEFTIJDSCATEGORIEËN\nA: 17-18 · B: 15-16 · C: 13-14 · D: 11-12 · E: jonger dan 11. Leeftijd boven 18 wordt niet geaccepteerd.\n\nRONDES EN UITSLAGEN\nHet toernooi telt vier rondes. Deelnemers worden over round-robin tafels verdeeld (zes partijen per tafel); byes leveren automatisch 1 punt op. Een volgende ronde start pas als de vorige compleet is. Scores: 1-0, 0,5-0,5 of 0-1. Standen gebruiken totaalscore, Solkoff en Sonnenborn-Berger. Na de eerste ronde staat rosterbeheer vast. Uitslagen kunnen via Ronde bekijken worden aangepast.", "Help - Chess Mess PRO", MessageBoxButtons.OK, MessageBoxIcon.Information); }
-    private static string? Prompt(string message, string initial = "") { using var f = new Form { Text = message, Width = 370, Height = 145, StartPosition = FormStartPosition.CenterParent, FormBorderStyle = FormBorderStyle.FixedDialog }; var t = new TextBox { Text = initial, Left = 12, Top = 12, Width = 330 }; var ok = new Button { Text = "OK", DialogResult = DialogResult.OK, Left = 180, Top = 48 }; var cancel = new Button { Text = "Annuleren", DialogResult = DialogResult.Cancel, Left = 265, Top = 48 }; f.Controls.AddRange(new Control[] { t, ok, cancel }); f.AcceptButton = ok; f.CancelButton = cancel; return f.ShowDialog() == DialogResult.OK ? t.Text : null; }
-    private void Try(Action action, IWin32Window owner, Action refresh) { try { action(); refresh(); } catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) { Error(ex.Message, owner); } }
-    private void Error(string message, IWin32Window? owner = null) => MessageBox.Show(owner ?? this, message, "Gegevens controleren", MessageBoxButtons.OK, MessageBoxIcon.Error);
+
+    private bool HasTournamentData() =>
+        service.ClubCount > 0 || service.ParticipantCount > 0 || service.LastGeneratedRound > 0;
+
+    private void SetStatus(string message) => status.Text = message;
 }
-
-
