@@ -9,7 +9,7 @@ internal static class TournamentSamples
         var service = new TournamentService();
         service.AddClub("Club");
         for (int number = 1; number <= 4; number++)
-            service.AddParticipant($"Player {number}", 1, 18, number);
+            service.AddParticipant($"Player {number}", 1, 18);
         return service;
     }
 
@@ -27,9 +27,9 @@ internal static class TournamentSamples
         var service = new TournamentService();
         service.AddClub("North");
         service.AddClub("South");
-        service.AddParticipant("A", 1, 18, 1);
-        service.AddParticipant("B", 1, 18, 2);
-        service.AddParticipant("C", 2, 18, 3);
+        service.AddParticipant("A", 1, 18);
+        service.AddParticipant("B", 1, 18);
+        service.AddParticipant("C", 2, 18);
         service.GenerateRound(1);
         RecordPairResult(service, 1, 2, 1, 0);
         RecordPairResult(service, 1, 3, 0.5, 0.5);
@@ -42,7 +42,7 @@ internal static class TournamentSamples
         var service = new TournamentService();
         service.AddClub("C");
         for (int number = 0; number < 9; number++)
-            service.AddParticipant("P" + number, 1, 10, number);
+            service.AddParticipant("P" + number, 1, 10);
         return service;
     }
 
@@ -51,7 +51,7 @@ internal static class TournamentSamples
         var service = new TournamentService();
         service.AddClub("C");
         for (int number = 1; number <= 22; number++)
-            service.AddParticipant("P" + number, 1, 10, number);
+            service.AddParticipant("P" + number, 1, 10);
         return service;
     }
 

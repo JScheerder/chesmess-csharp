@@ -26,15 +26,15 @@ internal sealed class Roster
             throw new ArgumentException($"Club not found: {id}");
     }
 
-    public void AddParticipant(string name, int clubId, int age, int number)
+    public void AddParticipant(string name, int clubId, int age)
     {
         RequireRosterEditable();
         RequireClub(clubId);
         _ = CategoryExtensions.FromAge(age);
-        state.Participants.Add(new Participant(state.NextParticipantId++, RequireName(name, "Participant name"), clubId, age, number));
+        state.Participants.Add(new Participant(state.NextParticipantId++, RequireName(name, "Participant name"), clubId, age));
     }
 
-    public void UpdateParticipant(int id, string name, int clubId, int age, int number)
+    public void UpdateParticipant(int id, string name, int clubId, int age)
     {
         RequireRosterEditable();
         var participant = FindParticipant(id) ?? throw new ArgumentException($"Participant not found: {id}");
@@ -43,7 +43,6 @@ internal sealed class Roster
         participant.Name = RequireName(name, "Participant name");
         participant.ClubId = clubId;
         participant.Age = age;
-        participant.Number = number;
     }
 
     public void RemoveParticipant(int id)

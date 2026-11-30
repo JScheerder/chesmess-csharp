@@ -10,7 +10,7 @@ public sealed class TournamentProgressTests
     {
         var service = TournamentSamples.TwentyTwoPlayers();
         service.GenerateRound(1);
-        Assert.ThrowsExactly<InvalidOperationException>(() => service.UpdateParticipant(1, "Changed", 1, 10, 1));
+        Assert.ThrowsExactly<InvalidOperationException>(() => service.UpdateParticipant(1, "Changed", 1, 10));
     }
 
     [TestMethod]

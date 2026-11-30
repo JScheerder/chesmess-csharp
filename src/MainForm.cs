@@ -137,14 +137,14 @@ public sealed class MainForm : Form
         standings.Columns.Add("name", "Naam");
         standings.Columns.Add("club", "Club");
         standings.Columns.Add("category", "Cat.");
-        standings.Columns.Add("number", "Nr.");
+        standings.Columns.Add("id", "ID");
         standings.Columns.Add("games", "Partijen");
         standings.Columns.Add("score", "Totaal");
         standings.Columns.Add("solkoff", "Solkoff");
         standings.Columns.Add("sb", "Sonneborn-Berger");
         standings.Columns["rank"]!.FillWeight = 40;
         standings.Columns["category"]!.FillWeight = 45;
-        standings.Columns["number"]!.FillWeight = 45;
+        standings.Columns["id"]!.FillWeight = 45;
         standings.Columns["sb"]!.MinimumWidth = 150;
 
         var right = new Panel { Dock = DockStyle.Fill, BackColor = Color.White, Padding = new Padding(14) };
@@ -181,7 +181,7 @@ public sealed class MainForm : Form
                 participant.Name,
                 clubs.GetValueOrDefault(participant.ClubId, "-"),
                 participant.Category,
-                participant.Number,
+                participant.Id,
                 service.GetPlayedGameCount(participant.Id),
                 TournamentService.FormatScore(participant.TotalScore),
                 TournamentService.FormatScore(service.GetSolkoffPoints(participant.Id)),

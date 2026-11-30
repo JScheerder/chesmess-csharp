@@ -27,8 +27,7 @@ internal sealed class TournamentStore
                 name = participant.Name,
                 clubId = participant.ClubId,
                 age = participant.Age,
-                category = participant.Category.ToString(),
-                number = participant.Number
+                category = participant.Category.ToString()
             }),
             results = state.RoundResults.Select(result => new { round = result.Round, participantId = result.ParticipantId, score = result.Score }),
             games = state.RoundGames.Select(game => new
@@ -108,7 +107,7 @@ internal sealed class TournamentStore
                 break;
             case "participants":
                 int age = CategoryExtensions.RepresentativeAge(int.Parse(fields[3]));
-                participants.Add(new Participant(int.Parse(fields[0]), fields[1], int.Parse(fields[2]), age, int.Parse(fields[4])));
+                participants.Add(new Participant(int.Parse(fields[0]), fields[1], int.Parse(fields[2]), age));
                 break;
             case "results":
                 results.Add(new RoundResult(int.Parse(fields[0]), int.Parse(fields[1]), double.Parse(fields[2], CultureInfo.InvariantCulture)));
@@ -140,8 +139,7 @@ internal sealed class TournamentStore
                 participant.GetProperty("id").GetInt32(),
                 participant.GetProperty("name").GetString() ?? "",
                 participant.GetProperty("clubId").GetInt32(),
-                ReadAge(participant),
-                participant.GetProperty("number").GetInt32()));
+                ReadAge(participant)));
         }
 
         return participants;

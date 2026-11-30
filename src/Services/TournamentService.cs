@@ -30,8 +30,8 @@ public sealed class TournamentService
     public void UpdateClub(int id, string name) => roster.UpdateClub(id, name);
     public void RemoveClub(int id) => roster.RemoveClub(id);
 
-    public void AddParticipant(string name, int clubId, int age, int number) => roster.AddParticipant(name, clubId, age, number);
-    public void UpdateParticipant(int id, string name, int clubId, int age, int number) => roster.UpdateParticipant(id, name, clubId, age, number);
+    public void AddParticipant(string name, int clubId, int age) => roster.AddParticipant(name, clubId, age);
+    public void UpdateParticipant(int id, string name, int clubId, int age) => roster.UpdateParticipant(id, name, clubId, age);
     public void RemoveParticipant(int id) => roster.RemoveParticipant(id);
 
     public IReadOnlyList<RoundGame> GetRoundGames(int round) => rounds.GamesInRound(round);
