@@ -1,22 +1,22 @@
 ﻿# Chess Mess PRO (C#)
 
-Windows desktop tournament manager migrated to .NET 7 WinForms. Application version: **2.0.0**. It uses only .NET framework libraries and `System.Text.Json`.
+Windows desktop tournament manager migrated to .NET 11 WinForms. Application version: **2.0.0**. It uses only .NET framework libraries and `System.Text.Json`.
 
 ## Build and run
 
 ```powershell
-dotnet build ChessMess.csproj
-dotnet run --project ChessMess.csproj
+dotnet build ChessMess.sln
+dotnet run --project src\ChessMess.csproj
 ```
 
-The WinForms project targets `net7.0-windows` and sets `EnableWindowsTargeting` so the installed .NET 7 SDK can build it.
+The WinForms project targets `net11.0-windows`. `src/global.json` selects the .NET 11 SDK.
 
 ## Tests
 
-The package-free core behavior test harness can be run with:
+The MSTest project can be run with:
 
 ```powershell
-dotnet run --project Tests\ChessMess.Tests.csproj
+dotnet test src\Tests\ChessMess.Tests.csproj
 ```
 
 ## Save files
