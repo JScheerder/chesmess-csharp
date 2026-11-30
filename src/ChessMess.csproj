@@ -6,18 +6,19 @@
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Version>2.0.3</Version>
+    <Version>2.0.20</Version>
     <InformationalVersion>$(Version)</InformationalVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <AssemblyName>ChessMess</AssemblyName>
     <RootNamespace>ChessMess</RootNamespace>
   </PropertyGroup>
   <ItemGroup><Compile Remove="Tests\**\*.cs" /></ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="PDFsharp-GDI" Version="6.2.0" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="8.0.2" />
+  </ItemGroup>
 
-  <UsingTask
-    TaskName="IncrementPatchVersion"
-    TaskFactory="RoslynCodeTaskFactory"
-    AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+  <UsingTask TaskName="IncrementPatchVersion" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
     <ParameterGroup>
       <ProjectFile ParameterType="System.String" Required="true" />
       <NewVersion ParameterType="System.String" Output="true" />

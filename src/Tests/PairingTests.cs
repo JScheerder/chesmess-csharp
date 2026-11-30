@@ -29,6 +29,26 @@ public sealed class PairingTests
     }
 
     [TestMethod]
+    public void EachTable_HasThreeSubroundsOfDisjointGames()
+    {
+        var games = GeneratedRound();
+
+        foreach (var table in games.GroupBy(game => game.TableNumber))
+        {
+            var tableGames = table.ToList();
+            Assert.AreEqual(6, tableGames.Count);
+
+            for (int index = 0; index < tableGames.Count; index += 2)
+            {
+                var firstGamePlayers = new[] { tableGames[index].ParticipantOneId, tableGames[index].ParticipantTwoId };
+                var secondGamePlayers = new[] { tableGames[index + 1].ParticipantOneId, tableGames[index + 1].ParticipantTwoId };
+                Assert.IsFalse(firstGamePlayers.Intersect(secondGamePlayers).Any(),
+                    $"Table {table.Key}, subround {index / 2 + 1} contains a player in both games.");
+            }
+        }
+    }
+
+    [TestMethod]
     public void LastTable_HasThreeRealGames()
     {
         var games = GeneratedRound();

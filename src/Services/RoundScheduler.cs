@@ -81,11 +81,16 @@ internal sealed class RoundScheduler
             while (seats.Count < TournamentRules.SeatsPerTable)
                 seats.Add(byeId--);
 
-            for (int first = 0; first < TournamentRules.SeatsPerTable; first++)
+            var subrounds = new[]
             {
-                for (int second = first + 1; second < TournamentRules.SeatsPerTable; second++)
+                new[] { (0, 1), (2, 3) },
+                new[] { (0, 2), (1, 3) },
+                new[] { (0, 3), (1, 2) }
+            };
+
+            foreach (var subround in subrounds)
+                foreach (var (first, second) in subround)
                     games.Add(CreateGame(round, table, seats[first], seats[second], games));
-            }
         }
 
         return games;

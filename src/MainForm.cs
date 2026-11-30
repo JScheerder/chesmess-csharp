@@ -7,7 +7,9 @@ public sealed class MainForm : Form
 {
     private static readonly string Version = GetProductVersion();
     private readonly TournamentService service = new();
+    private readonly SchedulePrintSettingsStore printSettings = new();
     private readonly DataGridView standings = FormUi.NewGrid();
+    private string scheduleExplanation = SchedulePrintSettingsStore.DefaultExplanation;
     private readonly Label status = new() { AutoSize = true, ForeColor = Color.DimGray, Padding = new Padding(3, 10, 3, 5) };
     private readonly Label roundStatus = new() { AutoSize = true, ForeColor = Color.DimGray };
     private readonly Button nextRound = new() { AutoSize = true, Anchor = AnchorStyles.Top | AnchorStyles.Right };
@@ -32,6 +34,14 @@ public sealed class MainForm : Form
         {
             body.SplitterDistance = 270;
             FormUi.FitActions(actions);
+            try
+            {
+                scheduleExplanation = printSettings.LoadExplanation();
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                FormUi.ShowError(this, "Afdrukinstellingen laden mislukt: " + ex.Message);
+            }
         };
         RefreshData();
     }
@@ -51,12 +61,15 @@ public sealed class MainForm : Form
         tournament.DropDownItems.Add("Uitslagen huidige ronde", null, (_, _) => EnterResults());
         tournament.DropDownItems.Add("Volgende ronde", null, (_, _) => AdvanceRound());
         tournament.DropDownItems.Add("Ronde bekijken", null, (_, _) => ViewRounds());
+        tournament.DropDownItems.Add("Tafelindeling afdrukken", null, (_, _) => ScheduleExportDialog.Show(this, service, scheduleExplanation));
         tournament.DropDownItems.Add("Huidige stand", null, (_, _) => RefreshData());
         tournament.DropDownItems.Add("Clubstand", null, (_, _) => ClubStandingsDialog.Show(this, service));
 
         var help = new ToolStripMenuItem("Help");
         help.DropDownItems.Add("Gebruikershandleiding", null, (_, _) => FormUi.ShowHelp(this));
-        menu.Items.AddRange(new ToolStripItem[] { file, tournament, help });
+        var settings = new ToolStripMenuItem("Instellingen");
+        settings.DropDownItems.Add("Afdruktoelichting...", null, (_, _) => EditScheduleExplanation());
+        menu.Items.AddRange(new ToolStripItem[] { file, tournament, settings, help });
         MainMenuStrip = menu;
         return menu;
     }
@@ -85,6 +98,7 @@ public sealed class MainForm : Form
         actions.Controls.Add(FormUi.ActionButton("Toernooi laden", LoadTournament));
         actions.Controls.Add(FormUi.ActionButton("Uitslagen huidige ronde", EnterResults));
         actions.Controls.Add(FormUi.ActionButton("Volgende ronde", AdvanceRound));
+        actions.Controls.Add(FormUi.ActionButton("Tafelindeling afdrukken", () => ScheduleExportDialog.Show(this, service, scheduleExplanation)));
         actions.Controls.Add(FormUi.ActionButton("Huidige stand", RefreshData));
         actions.Controls.Add(FormUi.ActionButton("Clubstand", () => ClubStandingsDialog.Show(this, service)));
         actions.Controls.Add(FormUi.ActionButton("Ronde bekijken", ViewRounds));
@@ -298,6 +312,13 @@ public sealed class MainForm : Form
         service.ClubCount > 0 || service.ParticipantCount > 0 || service.LastGeneratedRound > 0;
 
     private void SetStatus(string message) => status.Text = message;
+
+    private void EditScheduleExplanation() =>
+        SchedulePrintSettingsDialog.Show(this, scheduleExplanation, explanation =>
+        {
+            printSettings.SaveExplanation(explanation);
+            scheduleExplanation = explanation;
+        });
 
     private static string GetProductVersion()
     {
