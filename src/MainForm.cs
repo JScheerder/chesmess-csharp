@@ -1,10 +1,11 @@
-﻿using ChessMess.Services;
+﻿using System.Reflection;
+using ChessMess.Services;
 
 namespace ChessMess;
 
 public sealed class MainForm : Form
 {
-    private const string Version = "2.0.0";
+    private static readonly string Version = GetProductVersion();
     private readonly TournamentService service = new();
     private readonly DataGridView standings = FormUi.NewGrid();
     private readonly Label status = new() { AutoSize = true, ForeColor = Color.DimGray, Padding = new Padding(3, 10, 3, 5) };
@@ -297,4 +298,16 @@ public sealed class MainForm : Form
         service.ClubCount > 0 || service.ParticipantCount > 0 || service.LastGeneratedRound > 0;
 
     private void SetStatus(string message) => status.Text = message;
+
+    private static string GetProductVersion()
+    {
+        var assembly = typeof(MainForm).Assembly;
+        var informationalVersion = assembly
+            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?
+            .InformationalVersion;
+
+        return string.IsNullOrWhiteSpace(informationalVersion)
+            ? assembly.GetName().Version?.ToString(3) ?? "Onbekend"
+            : informationalVersion.Split('+')[0];
+    }
 }

@@ -1,6 +1,6 @@
 ﻿# Chess Mess PRO (C#)
 
-Windows desktop tournament manager migrated to .NET 11 WinForms. Application version: **2.0.0**. It uses only .NET framework libraries and `System.Text.Json`.
+Windows desktop tournament manager migrated to .NET 11 WinForms. The application version is defined by the `<Version>` property in `src/ChessMess.csproj`. It uses only .NET framework libraries and `System.Text.Json`.
 
 ## Build and run
 

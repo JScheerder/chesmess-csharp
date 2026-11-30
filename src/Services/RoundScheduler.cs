@@ -62,7 +62,7 @@ internal sealed class RoundScheduler
         return groups;
     }
 
-    private static List<RoundGame> BuildGames(int round, IReadOnlyList<Participant> sorted)
+    private List<RoundGame> BuildGames(int round, IReadOnlyList<Participant> sorted)
     {
         var games = new List<RoundGame>();
         int byeId = -1;
@@ -84,17 +84,47 @@ internal sealed class RoundScheduler
             for (int first = 0; first < TournamentRules.SeatsPerTable; first++)
             {
                 for (int second = first + 1; second < TournamentRules.SeatsPerTable; second++)
-                    games.Add(CreateGame(round, table, seats[first], seats[second]));
+                    games.Add(CreateGame(round, table, seats[first], seats[second], games));
             }
         }
 
         return games;
     }
 
-    private static RoundGame CreateGame(int round, int table, int firstId, int secondId)
+    private RoundGame CreateGame(int round, int table, int firstId, int secondId, IReadOnlyCollection<RoundGame> generatedGames)
     {
         if (firstId > 0 && secondId > 0)
-            return new RoundGame(round, table, firstId, secondId, null, null);
+        {
+            var previousMeeting = generatedGames
+                .Concat(state.RoundGames)
+                .LastOrDefault(game =>
+                    game.ParticipantOneId > 0 &&
+                    game.ParticipantTwoId > 0 &&
+                    ((game.ParticipantOneId == firstId && game.ParticipantTwoId == secondId) ||
+                     (game.ParticipantOneId == secondId && game.ParticipantTwoId == firstId)));
+
+            int whiteId;
+            int blackId;
+            if (previousMeeting != null)
+            {
+                // Alternate colors whenever these two players meet again.
+                whiteId = previousMeeting.ParticipantOneId == firstId ? secondId : firstId;
+                blackId = whiteId == firstId ? secondId : firstId;
+            }
+            else
+            {
+                whiteId = firstId;
+                blackId = secondId;
+
+                var knownGames = generatedGames.Concat(state.RoundGames);
+                int firstWhiteCount = knownGames.Count(game => game.ParticipantOneId == firstId);
+                int secondWhiteCount = knownGames.Count(game => game.ParticipantOneId == secondId);
+                if (secondWhiteCount < firstWhiteCount)
+                    (whiteId, blackId) = (secondId, firstId);
+            }
+
+            return new RoundGame(round, table, whiteId, blackId, null, null);
+        }
 
         double firstScore = firstId <= 0 && secondId <= 0 ? 1 : firstId > 0 ? 1 : 0;
         return new RoundGame(round, table, firstId, secondId, firstScore, 1 - firstScore);

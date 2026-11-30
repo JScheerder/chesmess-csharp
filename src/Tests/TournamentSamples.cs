@@ -17,8 +17,8 @@ internal static class TournamentSamples
     {
         var service = FourPlayers();
         service.GenerateRound(1);
-        service.RecordGameScore(1, 1, 1, 2, 1, 0);
-        service.RecordGameScore(1, 1, 1, 3, 0.5, 0.5);
+        RecordPairResult(service, 1, 2, 1, 0);
+        RecordPairResult(service, 1, 3, 0.5, 0.5);
         return service;
     }
 
@@ -31,9 +31,9 @@ internal static class TournamentSamples
         service.AddParticipant("B", 1, 18, 2);
         service.AddParticipant("C", 2, 18, 3);
         service.GenerateRound(1);
-        service.RecordGameScore(1, 1, 1, 2, 1, 0);
-        service.RecordGameScore(1, 1, 1, 3, 0.5, 0.5);
-        service.RecordGameScore(1, 1, 2, 3, 1, 0);
+        RecordPairResult(service, 1, 2, 1, 0);
+        RecordPairResult(service, 1, 3, 0.5, 0.5);
+        RecordPairResult(service, 2, 3, 1, 0);
         return service;
     }
 
@@ -68,5 +68,17 @@ internal static class TournamentSamples
         }
 
         return service;
+    }
+
+    private static void RecordPairResult(TournamentService service, int participantOneId, int participantTwoId, double scoreOne, double scoreTwo)
+    {
+        var game = service.GetRoundGames(1).Single(game =>
+            (game.ParticipantOneId == participantOneId && game.ParticipantTwoId == participantTwoId) ||
+            (game.ParticipantOneId == participantTwoId && game.ParticipantTwoId == participantOneId));
+
+        if (game.ParticipantOneId == participantOneId)
+            service.RecordGameScore(1, game.TableNumber, game.ParticipantOneId, game.ParticipantTwoId, scoreOne, scoreTwo);
+        else
+            service.RecordGameScore(1, game.TableNumber, game.ParticipantOneId, game.ParticipantTwoId, scoreTwo, scoreOne);
     }
 }
