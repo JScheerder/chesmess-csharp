@@ -48,7 +48,7 @@ internal sealed class Scorebook
             .ThenByDescending(participant => SolkoffPoints(participant.Id))
             .ThenByDescending(participant => SonnebornBergerPoints(participant.Id))
             .ThenBy(participant => participant.Category)
-            .ThenBy(participant => participant.Number)
+            .ThenBy(participant => participant.Id)
             .ToList();
     }
 

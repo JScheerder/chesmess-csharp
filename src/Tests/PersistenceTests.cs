@@ -35,6 +35,10 @@ public sealed class PersistenceTests
         WithSavedTournament(path => Assert.IsTrue(File.ReadAllText(path).Contains("\"category\": \"A\"")));
 
     [TestMethod]
+    public void Save_OmitsObsoleteParticipantNumber() =>
+        WithSavedTournament(path => Assert.IsFalse(File.ReadAllText(path).Contains("\"number\":")));
+
+    [TestMethod]
     public void LegacyFile_LoadsClub() =>
         Assert.AreEqual(1, LoadLegacy().ClubCount);
 

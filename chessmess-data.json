@@ -17,50 +17,43 @@
     "name" : "Jan Jansen",
     "clubId" : 1,
     "age" : 17,
-    "category" : "A",
-    "number" : 12
+    "category" : "A"
   }, {
     "id" : 2,
     "name" : "Piet Klaassen",
     "clubId" : 2,
     "age" : 15,
-    "category" : "B",
-    "number" : 13
+    "category" : "B"
   }, {
     "id" : 3,
     "name" : "Harry Hooi",
     "clubId" : 3,
     "age" : 15,
-    "category" : "B",
-    "number" : 1
+    "category" : "B"
   }, {
     "id" : 4,
     "name" : "Kees Miep",
     "clubId" : 4,
     "age" : 15,
-    "category" : "B",
-    "number" : 3
+    "category" : "B"
   }, {
     "id" : 5,
     "name" : "p. paulusma",
     "clubId" : 3,
     "age" : 13,
-    "category" : "C",
-    "number" : 2
+    "category" : "C"
   }, {
     "id" : 6,
     "name" : "p. paaltjens",
     "clubId" : 3,
     "age" : 13,
-    "category" : "C",
-    "number" : 2
+    "category" : "C"
   }, {
     "id" : 7,
     "name" : "M. vd Poel",
     "clubId" : 3,
     "age" : 13,
-    "category" : "C",
-    "number" : 2
+    "category" : "C"
   } ],
   "results" : [ ],
   "games" : [  ]

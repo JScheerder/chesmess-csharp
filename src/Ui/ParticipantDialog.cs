@@ -14,7 +14,7 @@ internal static class ParticipantDialog
             StartPosition = FormStartPosition.CenterParent
         };
         var grid = FormUi.NewGrid();
-        foreach (var column in new[] { "ID", "Naam", "Leeftijd", "Categorie", "Club", "Nummer", "Partijen", "Score", "Solkoff", "Sonneborn-Berger" })
+        foreach (var column in new[] { "ID", "Naam", "Leeftijd", "Categorie", "Club", "Partijen", "Score", "Solkoff", "Sonneborn-Berger" })
             grid.Columns.Add(column, column);
 
         void Refresh()
@@ -28,7 +28,6 @@ internal static class ParticipantDialog
                     participant.Age,
                     participant.Category,
                     service.Clubs.FirstOrDefault(club => club.Id == participant.ClubId)?.Name ?? "-",
-                    participant.Number,
                     service.GetPlayedGameCount(participant.Id),
                     TournamentService.FormatScore(service.GetTotalScore(participant.Id)),
                     TournamentService.FormatScore(service.GetSolkoffPoints(participant.Id)),
@@ -98,13 +97,13 @@ internal static class ParticipantDialog
         using var form = new Form
         {
             Text = participant == null ? "Deelnemer toevoegen" : "Deelnemer wijzigen",
-            Size = new Size(430, 290),
+            Size = new Size(430, 330),
             StartPosition = FormStartPosition.CenterParent,
             FormBorderStyle = FormBorderStyle.FixedDialog,
             MaximizeBox = false,
             MinimizeBox = false
         };
-        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(14), ColumnCount = 2, RowCount = 6 };
+        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(14), ColumnCount = 2, RowCount = 5 };
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 38));
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 62));
 
@@ -120,19 +119,17 @@ internal static class ParticipantDialog
         var age = new NumericUpDown { Minimum = 0, Maximum = 18, Value = participant?.Age ?? 10, Dock = DockStyle.Left };
         var category = new Label { AutoSize = true, Text = CategoryExtensions.FromAge((int)age.Value).ToString() };
         age.ValueChanged += (_, _) => category.Text = CategoryExtensions.FromAge((int)age.Value).ToString();
-        var number = new NumericUpDown { Minimum = 0, Maximum = 100000, Value = participant?.Number ?? 1, Dock = DockStyle.Left };
-
         FormUi.AddRow(layout, 0, "Naam", name);
         FormUi.AddRow(layout, 1, "Club", club);
         FormUi.AddRow(layout, 2, "Leeftijd (0-18)", age);
         FormUi.AddRow(layout, 3, "Categorie", category);
-        FormUi.AddRow(layout, 4, "Nummer", number);
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 44));
         var buttons = new FlowLayoutPanel { FlowDirection = FlowDirection.RightToLeft, Dock = DockStyle.Fill };
         var ok = new Button { Text = "Opslaan", DialogResult = DialogResult.OK };
         var cancel = new Button { Text = "Annuleren", DialogResult = DialogResult.Cancel };
         buttons.Controls.Add(ok);
         buttons.Controls.Add(cancel);
-        layout.Controls.Add(buttons, 1, 5);
+        layout.Controls.Add(buttons, 1, 4);
         form.Controls.Add(layout);
         form.AcceptButton = ok;
         form.CancelButton = cancel;
@@ -143,9 +140,9 @@ internal static class ParticipantDialog
             {
                 var selected = (Club?)club.SelectedItem ?? throw new ArgumentException("Selecteer een club.");
                 if (participant == null)
-                    service.AddParticipant(name.Text, selected.Id, (int)age.Value, (int)number.Value);
+                    service.AddParticipant(name.Text, selected.Id, (int)age.Value);
                 else
-                    service.UpdateParticipant(participant.Id, name.Text, selected.Id, (int)age.Value, (int)number.Value);
+                    service.UpdateParticipant(participant.Id, name.Text, selected.Id, (int)age.Value);
                 setStatus("Deelnemer bijgewerkt.");
                 return true;
             }
