@@ -1,5 +1,62 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><OutputType>WinExe</OutputType><TargetFramework>net11.0-windows</TargetFramework><UseWindowsForms>true</UseWindowsForms><EnableWindowsTargeting>true</EnableWindowsTargeting><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><Version>2.0.0</Version><AssemblyName>ChessMess</AssemblyName><RootNamespace>ChessMess</RootNamespace></PropertyGroup>
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Version>2.0.20</Version>
+    <InformationalVersion>$(Version)</InformationalVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <AssemblyName>ChessMess</AssemblyName>
+    <RootNamespace>ChessMess</RootNamespace>
+  </PropertyGroup>
   <ItemGroup><Compile Remove="Tests\**\*.cs" /></ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="PDFsharp-GDI" Version="6.2.0" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="8.0.2" />
+  </ItemGroup>
+
+  <UsingTask TaskName="IncrementPatchVersion" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <ProjectFile ParameterType="System.String" Required="true" />
+      <NewVersion ParameterType="System.String" Output="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System" />
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Text.RegularExpressions" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        var content = File.ReadAllText(ProjectFile);
+        var match = Regex.Match(content, @"<Version>(?<version>\d+\.\d+\.\d+(?:\.[^<]+)?|[^<]+)</Version>");
+        if (!match.Success)
+            throw new InvalidOperationException("The project must contain a valid <Version> property.");
+
+        var version = match.Groups["version"].Value;
+        var parts = version.Split('.');
+        if (parts.Length < 3 ||
+            !int.TryParse(parts[0], out var major) ||
+            !int.TryParse(parts[1], out var minor) ||
+            !int.TryParse(parts[2], out var patch))
+            throw new InvalidOperationException($"<Version> must use a numeric format, but was '{version}'.");
+
+        NewVersion = $"{major}.{minor}.{patch + 1}";
+        content = content.Substring(0, match.Index)
+            + "<Version>" + NewVersion + "</Version>"
+            + content.Substring(match.Index + match.Length);
+        File.WriteAllText(ProjectFile, content);
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <Target Name="IncrementBuildVersion" BeforeTargets="BeforeBuild">
+    <IncrementPatchVersion ProjectFile="$(MSBuildProjectFullPath)">
+      <Output TaskParameter="NewVersion" PropertyName="Version" />
+    </IncrementPatchVersion>
+    <PropertyGroup>
+      <InformationalVersion>$(Version)</InformationalVersion>
+    </PropertyGroup>
+  </Target>
 </Project>
 
