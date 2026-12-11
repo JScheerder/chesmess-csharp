@@ -63,7 +63,9 @@ public sealed class MainForm : Form
         tournament.DropDownItems.Add("Ronde bekijken", null, (_, _) => ViewRounds());
         tournament.DropDownItems.Add("Tafelindeling afdrukken", null, (_, _) => ScheduleExportDialog.Show(this, service, scheduleExplanation));
         tournament.DropDownItems.Add("Huidige stand", null, (_, _) => RefreshData());
+        tournament.DropDownItems.Add("Huidige stand afdrukken (PDF)", null, (_, _) => ScorePrintDialog.ShowStandings(this, service));
         tournament.DropDownItems.Add("Clubstand", null, (_, _) => ClubStandingsDialog.Show(this, service));
+        tournament.DropDownItems.Add("Clubstand afdrukken (PDF)", null, (_, _) => ScorePrintDialog.ShowClubStandings(this, service));
 
         var help = new ToolStripMenuItem("Help");
         help.DropDownItems.Add("Gebruikershandleiding", null, (_, _) => FormUi.ShowHelp(this));
@@ -100,7 +102,9 @@ public sealed class MainForm : Form
         actions.Controls.Add(FormUi.ActionButton("Volgende ronde", AdvanceRound));
         actions.Controls.Add(FormUi.ActionButton("Tafelindeling afdrukken", () => ScheduleExportDialog.Show(this, service, scheduleExplanation)));
         actions.Controls.Add(FormUi.ActionButton("Huidige stand", RefreshData));
+        actions.Controls.Add(FormUi.ActionButton("Huidige stand afdrukken (PDF)", () => ScorePrintDialog.ShowStandings(this, service)));
         actions.Controls.Add(FormUi.ActionButton("Clubstand", () => ClubStandingsDialog.Show(this, service)));
+        actions.Controls.Add(FormUi.ActionButton("Clubstand afdrukken (PDF)", () => ScorePrintDialog.ShowClubStandings(this, service)));
         actions.Controls.Add(FormUi.ActionButton("Ronde bekijken", ViewRounds));
         actions.Controls.Add(FormUi.ActionButton("Help", () => FormUi.ShowHelp(this)));
         actions.Resize += (_, _) => FormUi.FitActions(actions);

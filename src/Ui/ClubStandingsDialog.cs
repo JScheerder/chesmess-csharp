@@ -20,7 +20,18 @@ internal static class ClubStandingsDialog
         int rank = 1;
         foreach (var standing in service.CurrentClubStandings())
             grid.Rows.Add(rank++, standing.Name, standing.ParticipantCount, TournamentService.FormatScore(standing.TotalScore));
+        var actions = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Bottom,
+            Height = 48,
+            FlowDirection = FlowDirection.RightToLeft,
+            Padding = new Padding(8)
+        };
+        var print = new Button { Text = "Afdrukken (PDF)", AutoSize = true };
+        print.Click += (_, _) => ScorePrintDialog.ShowClubStandings(form, service);
+        actions.Controls.Add(print);
         form.Controls.Add(grid);
+        form.Controls.Add(actions);
         form.ShowDialog(owner);
     }
 }
