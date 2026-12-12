@@ -1,6 +1,6 @@
 ﻿# Chess Mess PRO (C#)
 
-Windows desktop tournament manager migrated to .NET 11 WinForms. The application version is defined by the `<Version>` property in `src/ChessMess.csproj`. Tournament data uses `System.Text.Json`, and schedule PDFs are generated with PDFsharp-GDI.
+Windows desktop tournament manager migrated to .NET 11 WinForms. The application version is defined by the `<Version>` property in `src/ChessMess.csproj`. Tournament data is stored in SQLite, and schedule PDFs are generated with PDFsharp-GDI.
 
 ## Build and run
 
@@ -21,7 +21,7 @@ dotnet test src\Tests\ChessMess.Tests.csproj
 
 ## Save files
 
-Saving writes indented JSON with `clubs`, `participants`, `results`, and `games`. Loading accepts this JSON format, older JSON participant categories stored as numbers, and the original semicolon-delimited text format (`clubs`, `participants`, `results` sections). New saves use JSON.
+Saving writes a SQLite database (`.db`) containing clubs, participants, results, and games. Existing JSON save files (including older numeric participant categories) and the original semicolon-delimited text format (`clubs`, `participants`, `results` sections) can still be opened and imported; save them as a `.db` file to store them in SQLite.
 
 ## Printing table schedules
 
