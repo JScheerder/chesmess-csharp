@@ -161,7 +161,7 @@ public sealed class MainForm : Form
     private Panel CreateHeader()
     {
         var header = new Panel { Dock = DockStyle.Top, Height = 84, BackColor = Color.White, Padding = new Padding(24, 12, 12, 8) };
-        header.Controls.Add(new Label { Text = "Chess Mess PRO", Font = new Font("Segoe UI", 21, FontStyle.Bold), AutoSize = true, Location = new Point(20, 10) });
+        header.Controls.Add(new Label { Text = "HSG Jeugdtoernooi", Font = new Font("Segoe UI", 21, FontStyle.Bold), AutoSize = true, Location = new Point(20, 10) });
         header.Controls.Add(new Label { Text = "Toernooibeheer · versie " + Version, ForeColor = Color.DimGray, AutoSize = true, Location = new Point(22, 52) });
         return header;
     }
@@ -270,8 +270,8 @@ public sealed class MainForm : Form
     {
         using var dialog = new SaveFileDialog
         {
-            Filter = "Chess Mess JSON (*.json)|*.json|Alle bestanden (*.*)|*.*",
-            FileName = "chessmess-data.json"
+            Filter = "SQLite database (*.db)|*.db|Alle bestanden (*.*)|*.*",
+            FileName = "chessmess-data.db"
         };
         if (dialog.ShowDialog(this) != DialogResult.OK)
             return;
@@ -294,8 +294,8 @@ public sealed class MainForm : Form
 
         using var dialog = new OpenFileDialog
         {
-            Filter = "Chess Mess bestanden (*.json;*.txt)|*.json;*.txt|Alle bestanden (*.*)|*.*",
-            FileName = "chessmess-data.json"
+            Filter = "Chess Mess bestanden (*.db;*.sqlite;*.sqlite3;*.json;*.txt)|*.db;*.sqlite;*.sqlite3;*.json;*.txt|Alle bestanden (*.*)|*.*",
+            FileName = "chessmess-data.db"
         };
         if (dialog.ShowDialog(this) != DialogResult.OK)
             return;

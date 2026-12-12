@@ -1,46 +1,76 @@
 using System.Globalization;
 using System.Text.Json;
 using ChessMess.Models;
+using Microsoft.Data.Sqlite;
 
 namespace ChessMess.Services;
 
 internal sealed class TournamentStore
 {
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        WriteIndented = true,
-        PropertyNameCaseInsensitive = true
-    };
-
     private readonly TournamentState state;
 
     public TournamentStore(TournamentState state) => this.state = state;
 
     public void Save(string path)
     {
-        var data = new
+        using var connection = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = path, Pooling = false }.ToString());
+        connection.Open();
+        EnsureSchema(connection);
+
+        using var transaction = connection.BeginTransaction();
+        Execute(connection, transaction, "DELETE FROM games; DELETE FROM results; DELETE FROM participants; DELETE FROM clubs;");
+
+        foreach (var club in state.Clubs)
         {
-            clubs = state.Clubs.Select(club => new { id = club.Id, name = club.Name }),
-            participants = state.Participants.Select(participant => new
-            {
-                id = participant.Id,
-                name = participant.Name,
-                clubId = participant.ClubId,
-                age = participant.Age,
-                category = participant.Category.ToString()
-            }),
-            results = state.RoundResults.Select(result => new { round = result.Round, participantId = result.ParticipantId, score = result.Score }),
-            games = state.RoundGames.Select(game => new
-            {
-                round = game.Round,
-                tableNumber = game.TableNumber,
-                participantOneId = game.ParticipantOneId,
-                participantTwoId = game.ParticipantTwoId,
-                scoreOne = game.ScoreOne,
-                scoreTwo = game.ScoreTwo
-            })
-        };
-        File.WriteAllText(path, JsonSerializer.Serialize(data, JsonOptions));
+            using var command = connection.CreateCommand();
+            command.Transaction = transaction;
+            command.CommandText = "INSERT INTO clubs (id, name) VALUES ($id, $name);";
+            command.Parameters.AddWithValue("$id", club.Id);
+            command.Parameters.AddWithValue("$name", club.Name);
+            command.ExecuteNonQuery();
+        }
+
+        foreach (var participant in state.Participants)
+        {
+            using var command = connection.CreateCommand();
+            command.Transaction = transaction;
+            command.CommandText = "INSERT INTO participants (id, name, club_id, age) VALUES ($id, $name, $club_id, $age);";
+            command.Parameters.AddWithValue("$id", participant.Id);
+            command.Parameters.AddWithValue("$name", participant.Name);
+            command.Parameters.AddWithValue("$club_id", participant.ClubId);
+            command.Parameters.AddWithValue("$age", participant.Age);
+            command.ExecuteNonQuery();
+        }
+
+        foreach (var result in state.RoundResults)
+        {
+            using var command = connection.CreateCommand();
+            command.Transaction = transaction;
+            command.CommandText = "INSERT INTO results (round, participant_id, score) VALUES ($round, $participant_id, $score);";
+            command.Parameters.AddWithValue("$round", result.Round);
+            command.Parameters.AddWithValue("$participant_id", result.ParticipantId);
+            command.Parameters.AddWithValue("$score", result.Score);
+            command.ExecuteNonQuery();
+        }
+
+        foreach (var game in state.RoundGames)
+        {
+            using var command = connection.CreateCommand();
+            command.Transaction = transaction;
+            command.CommandText = """
+                INSERT INTO games (round, table_number, participant_one_id, participant_two_id, score_one, score_two)
+                VALUES ($round, $table_number, $participant_one_id, $participant_two_id, $score_one, $score_two);
+                """;
+            command.Parameters.AddWithValue("$round", game.Round);
+            command.Parameters.AddWithValue("$table_number", game.TableNumber);
+            command.Parameters.AddWithValue("$participant_one_id", game.ParticipantOneId);
+            command.Parameters.AddWithValue("$participant_two_id", game.ParticipantTwoId);
+            command.Parameters.AddWithValue("$score_one", game.ScoreOne.HasValue ? game.ScoreOne.Value : DBNull.Value);
+            command.Parameters.AddWithValue("$score_two", game.ScoreTwo.HasValue ? game.ScoreTwo.Value : DBNull.Value);
+            command.ExecuteNonQuery();
+        }
+
+        transaction.Commit();
     }
 
     public void Load(string path)
@@ -48,6 +78,12 @@ internal sealed class TournamentStore
         if (!File.Exists(path))
         {
             state.Replace(new(), new(), new(), new());
+            return;
+        }
+
+        if (IsSqliteFile(path))
+        {
+            LoadDatabase(path);
             return;
         }
 
@@ -66,6 +102,115 @@ internal sealed class TournamentStore
         using var document = JsonDocument.Parse(text);
         var root = document.RootElement;
         state.Replace(ReadClubs(root), ReadParticipants(root), ReadResults(root), ReadGames(root));
+    }
+
+    private void LoadDatabase(string path)
+    {
+        using var connection = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = path, Pooling = false }.ToString());
+        connection.Open();
+        EnsureSchema(connection);
+
+        var clubs = new List<Club>();
+        using (var command = connection.CreateCommand())
+        {
+            command.CommandText = "SELECT id, name FROM clubs ORDER BY id;";
+            using var reader = command.ExecuteReader();
+            while (reader.Read())
+                clubs.Add(new Club(reader.GetInt32(0), reader.GetString(1)));
+        }
+
+        var participants = new List<Participant>();
+        using (var command = connection.CreateCommand())
+        {
+            command.CommandText = "SELECT id, name, club_id, age FROM participants ORDER BY id;";
+            using var reader = command.ExecuteReader();
+            while (reader.Read())
+                participants.Add(new Participant(reader.GetInt32(0), reader.GetString(1), reader.GetInt32(2), reader.GetInt32(3)));
+        }
+
+        var results = new List<RoundResult>();
+        using (var command = connection.CreateCommand())
+        {
+            command.CommandText = "SELECT round, participant_id, score FROM results ORDER BY rowid;";
+            using var reader = command.ExecuteReader();
+            while (reader.Read())
+                results.Add(new RoundResult(reader.GetInt32(0), reader.GetInt32(1), reader.GetDouble(2)));
+        }
+
+        var games = new List<RoundGame>();
+        using (var command = connection.CreateCommand())
+        {
+            command.CommandText = """
+                SELECT round, table_number, participant_one_id, participant_two_id, score_one, score_two
+                FROM games ORDER BY rowid;
+                """;
+            using var reader = command.ExecuteReader();
+            while (reader.Read())
+            {
+                games.Add(new RoundGame(
+                    reader.GetInt32(0),
+                    reader.GetInt32(1),
+                    reader.GetInt32(2),
+                    reader.GetInt32(3),
+                    reader.IsDBNull(4) ? null : reader.GetDouble(4),
+                    reader.IsDBNull(5) ? null : reader.GetDouble(5)));
+            }
+        }
+
+        state.Replace(clubs, participants, results, games);
+    }
+
+    private static void EnsureSchema(SqliteConnection connection)
+    {
+        using var command = connection.CreateCommand();
+        command.CommandText = """
+            CREATE TABLE IF NOT EXISTS clubs (
+                id INTEGER PRIMARY KEY,
+                name TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS participants (
+                id INTEGER PRIMARY KEY,
+                name TEXT NOT NULL,
+                club_id INTEGER NOT NULL,
+                age INTEGER NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS results (
+                round INTEGER NOT NULL,
+                participant_id INTEGER NOT NULL,
+                score REAL NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS games (
+                round INTEGER NOT NULL,
+                table_number INTEGER NOT NULL,
+                participant_one_id INTEGER NOT NULL,
+                participant_two_id INTEGER NOT NULL,
+                score_one REAL,
+                score_two REAL
+            );
+            """;
+        command.ExecuteNonQuery();
+    }
+
+    private static void Execute(SqliteConnection connection, SqliteTransaction transaction, string sql)
+    {
+        using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = sql;
+        command.ExecuteNonQuery();
+    }
+
+    private static bool IsSqliteFile(string path)
+    {
+        var extension = Path.GetExtension(path);
+        if (extension.Equals(".db", StringComparison.OrdinalIgnoreCase) ||
+            extension.Equals(".sqlite", StringComparison.OrdinalIgnoreCase) ||
+            extension.Equals(".sqlite3", StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        using var stream = File.OpenRead(path);
+        Span<byte> header = stackalloc byte[16];
+        return stream.Read(header) == header.Length &&
+            header.SequenceEqual("SQLite format 3\0"u8);
     }
 
     private void LoadLegacy(string text)

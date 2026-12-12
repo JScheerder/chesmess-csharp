@@ -11,8 +11,14 @@ public sealed class PersistenceTests
     private const string NumericCategoryJson = "{\"clubs\":[{\"id\":1,\"name\":\"Club\"}],\"participants\":[{\"id\":1,\"name\":\"Alice\",\"clubId\":1,\"category\":2,\"number\":7}],\"results\":[],\"games\":[]}";
 
     [TestMethod]
-    public void Save_WritesJson() =>
-        WithSavedTournament(path => Assert.IsTrue(File.ReadAllText(path).TrimStart().StartsWith('{')));
+    public void Save_WritesSqliteDatabase() =>
+        WithSavedTournament(path =>
+        {
+            using var stream = File.OpenRead(path);
+            Span<byte> header = stackalloc byte[16];
+            Assert.AreEqual(header.Length, stream.Read(header));
+            CollectionAssert.AreEqual("SQLite format 3\0"u8.ToArray(), header.ToArray());
+        });
 
     [TestMethod]
     public void Load_RestoresClubCount() =>
@@ -31,12 +37,8 @@ public sealed class PersistenceTests
         WithSavedTournament(path => Assert.AreEqual(6, Load(path).GetRoundGames(1).Count));
 
     [TestMethod]
-    public void Save_StoresCategoryAsString() =>
-        WithSavedTournament(path => Assert.IsTrue(File.ReadAllText(path).Contains("\"category\": \"A\"")));
-
-    [TestMethod]
-    public void Save_OmitsObsoleteParticipantNumber() =>
-        WithSavedTournament(path => Assert.IsFalse(File.ReadAllText(path).Contains("\"number\":")));
+    public void Load_PreservesGamesWithoutScores() =>
+        WithSavedTournament(path => Assert.IsTrue(Load(path).GetRoundGames(1).Any(game => !game.IsComplete)));
 
     [TestMethod]
     public void LegacyFile_LoadsClub() =>
@@ -61,6 +63,10 @@ public sealed class PersistenceTests
     [TestMethod]
     public void OlderJson_MapsNumericCategoryToCategoryB() =>
         Assert.AreEqual(Category.B, LoadNumericCategory().Participants[0].Category);
+
+    [TestMethod]
+    public void JsonFile_LoadsForImport() =>
+        Assert.AreEqual(1, LoadText(NumericCategoryJson, ".json").ClubCount);
 
     private static TournamentService Load(string path)
     {
@@ -89,7 +95,7 @@ public sealed class PersistenceTests
 
     private static void WithSavedTournament(Action<string> assert)
     {
-        var path = TempPath(".json");
+        var path = TempPath(".db");
         try
         {
             TournamentSamples.FourPlayersWithTwoResults().SaveToFile(path);
