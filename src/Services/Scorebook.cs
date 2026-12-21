@@ -59,7 +59,8 @@ internal sealed class Scorebook
                 club.Name,
                 state.Participants.Count(participant => participant.ClubId == club.Id),
                 state.Participants.Where(participant => participant.ClubId == club.Id).Sum(participant => TotalScore(participant.Id))))
-            .OrderByDescending(standing => standing.TotalScore)
+            .OrderBy(standing => string.Equals(standing.Name, "Geen Club", StringComparison.OrdinalIgnoreCase))
+            .ThenByDescending(standing => standing.TotalScore)
             .ThenBy(standing => standing.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
