@@ -1,4 +1,5 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using ChessMess.Services;
 
 namespace ChessMess.Tests;
 
@@ -41,6 +42,19 @@ public sealed class ScoringTests
     [TestMethod]
     public void ClubStandings_RanksNorthFirst() =>
         Assert.AreEqual("North", TournamentSamples.ClubTie().CurrentClubStandings()[0].Name);
+
+    [TestMethod]
+    public void ClubStandings_PlaceNoClubLastWithoutChangingOtherClubOrder()
+    {
+        var service = new TournamentService();
+        service.AddClub("South");
+        service.AddClub("Geen Club");
+        service.AddClub("North");
+
+        CollectionAssert.AreEqual(
+            new[] { "North", "South", "Geen Club" },
+            service.CurrentClubStandings().Select(standing => standing.Name).ToArray());
+    }
 
     [TestMethod]
     public void EditedScore_RecalculatesTotal()

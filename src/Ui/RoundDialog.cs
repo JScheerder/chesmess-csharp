@@ -28,7 +28,9 @@ internal static class RoundDialog
         score.Items.AddRange(new object[] { "1 - 0", "0,5 - 0,5", "0 - 1" });
         score.SelectedIndex = 1;
         var save = new Button { Text = readOnly ? "Uitslag wijzigen" : "Uitslag opslaan", AutoSize = true };
+        var scoreLabel = new Label { AutoSize = true, Padding = new Padding(4, 8, 0, 0) };
         var totals = new Label { Dock = DockStyle.Bottom, Height = 48, Padding = new Padding(12, 4, 8, 0) };
+        var participantNames = service.Participants.ToDictionary(participant => participant.Id, participant => participant.Name);
 
         void RefreshTotals() =>
             totals.Text = string.Join("   |   ", games.Select(game => game.TableNumber).Distinct().Select(table =>
@@ -40,8 +42,9 @@ internal static class RoundDialog
                 return;
 
             var game = games[row.Index];
+            scoreLabel.Text = $"Score {RoundGrid.NameOf(game.ParticipantOneId, participantNames)} - {RoundGrid.NameOf(game.ParticipantTwoId, participantNames)}:";
             bool real = game.ParticipantOneId > 0 && game.ParticipantTwoId > 0;
-            save.Enabled = readOnly ? game.IsComplete && real : !game.IsComplete && real;
+            save.Enabled = real && (!readOnly || game.IsComplete);
             score.SelectedIndex = !game.ScoreOne.HasValue ? 1 : game.ScoreOne.Value == 1 ? 0 : game.ScoreOne.Value == 0 ? 2 : 1;
         }
 
@@ -64,7 +67,7 @@ internal static class RoundDialog
             double scoreOne = score.SelectedIndex switch { 0 => 1, 1 => .5, _ => 0 };
             try
             {
-                if (readOnly)
+                if (readOnly || game.IsComplete)
                     service.EditGameScore(round, game.TableNumber, game.ParticipantOneId, game.ParticipantTwoId, scoreOne, 1 - scoreOne);
                 else
                     service.RecordGameScore(round, game.TableNumber, game.ParticipantOneId, game.ParticipantTwoId, scoreOne, 1 - scoreOne);
@@ -94,16 +97,15 @@ internal static class RoundDialog
             WrapContents = false,
             Padding = new Padding(8)
         };
-        actions.Controls.Add(new Label { Text = "Score speler 1 - speler 2:", AutoSize = true, Padding = new Padding(4, 8, 0, 0) });
+        actions.Controls.Add(scoreLabel);
         actions.Controls.Add(score);
         actions.Controls.Add(save);
         actions.Controls.Add(close);
-        var bottom = new Panel { Dock = DockStyle.Bottom, Height = 96 };
-        bottom.Controls.Add(actions);
-        bottom.Controls.Add(totals);
         form.Controls.Add(grid);
-        form.Controls.Add(bottom);
+        form.Controls.Add(totals);
+        form.Controls.Add(actions);
         RefreshTotals();
+        UpdateScoreSelection();
         form.ShowDialog(owner);
     }
 }
